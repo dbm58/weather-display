@@ -45,6 +45,10 @@ class PageIndicator(displayio.Group):
         return (len(self) - 1) * self.spacing + (self.radius * 2) + 1
 
     @property
+    def height(self):
+        return (self.radius * 2) + 1
+
+    @property
     def current_page(self):
         return self._current_page
 

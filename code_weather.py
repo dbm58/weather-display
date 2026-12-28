@@ -1,88 +1,75 @@
 import time
 import board
 import displayio
+import os
 import terminalio
 
+from adafruit_display_shapes.rect import Rect
 from adafruit_display_text.bitmap_label import Label as BitmapLabel
-from adafruit_displayio_layout.layouts.page_layout import PageLayout
+from adafruit_pyportal import PyPortal
 
-from header_bar import HeaderBar
-from page_indicator import PageIndicator
+import colors
+from paged_view import PagedView
+from view_daily import Daily
 
 
+MONTHS = ("", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+def format_header_time(t=None):
+    t = t or time.localtime()
+    return f"{MONTHS[t.tm_mon]} {t.tm_mday}, {t.tm_hour:02d}:{t.tm_min:02d}"
+
+pyportal = PyPortal()
 display = board.DISPLAY
-W, H = display.width, display.height
-PAD = 6
+root = displayio.Group()
 
-main_group = displayio.Group()
-
-# --- 1. Top Header Bar (Left, Center, Right Labels) ---
-header = HeaderBar(
+paged_view = PagedView(
+    x=0,
+    y=0,
     width=display.width,
-    left_text='BLE',
-    center_text='Dashboard',
-    right_text='11:41',
+    height=display.height,
+    header=['Weekly Outlook', None, '11:12']
 )
-main_group.append(header)
-header.left_label.scale = 4
-header.reflow()
-HEADER_HEIGHT = header.height
+root.append(paged_view)
+display.root_group = root
 
-
-# --- 2. Middle Area (PageLayout) ---
-page_layout = PageLayout(x=0, y=HEADER_HEIGHT)
-main_group.append(page_layout)
-
-# Add your views (each can be a StackPanel, Group, Label, etc.)
-for i in range(4):
-    view = displayio.Group()
-    view_lbl = BitmapLabel(
+# Build pages
+paged_view.add_page(Daily(display.width, paged_view.content_height))
+for i in range(2):
+    lbl = BitmapLabel(
         terminalio.FONT,
-        text=f"View {i + 1}",
+        text=f"Page {i + 1}",
         scale=2,
-        color=0xFFFFFF,
         anchor_point=(0.5, 0.5),
-        anchored_position=(W // 2, (H - HEADER_HEIGHT - 24) // 2),
+        anchored_position=(display.width // 2, 70),
     )
-    view.append(view_lbl)
-    page_layout.add_content(view, page_name=f"view_{i + 1}")
+    paged_view.add_page(lbl)
 
-
-# --- 3. Bottom-Center Page Indicator ---
-indicator = PageIndicator(num_pages=len(page_layout.page_content_list), radius=4, spacing=14)
-indicator.x = (W - indicator.width) // 2
-indicator.y = H - (indicator.radius * 2) - PAD
-main_group.append(indicator)
-
-display.root_group = main_group
-
-# --- 4. Non-Blocking Page Cycler (Ready for Pause / Next / Prev) ---
-page_interval = 5.0  # Seconds per view
-paused = False
+last_sync = 0
+last_time_str = ""
 last_switch = time.monotonic()
-
-
-def go_next_page():
-    global last_switch
-    page_layout.next_page(loop=True)
-    indicator.current_page = page_layout.showing_page_index
-    last_switch = time.monotonic()
-
-
-def go_prev_page():
-    global last_switch
-    page_layout.previous_page(loop=True)
-    indicator.current_page = page_layout.showing_page_index
-    last_switch = time.monotonic()
-
-
 while True:
     now = time.monotonic()
-    if not paused and (now - last_switch) >= page_interval:
-        go_next_page()
 
-    # Future touch/button handlers can simply call:
-    # paused = not paused
-    # go_next_page()
-    # go_prev_page()
+    # Sync RTC with Adafruit IO at startup and once per hour
+    if last_sync == 0 or (now - last_sync) >= 3600:
+        try:
+            pyportal.get_local_time(os.getenv("TIMEZONE"))
+            last_sync = now
+        except (ValueError, RuntimeError, ConnectionError, OSError) as err:
+            print("Time sync failed:", err)
+
+    # Refresh header text only when the minute rolls over
+    current_str = format_header_time()
+    if current_str != last_time_str:
+        paged_view.header.right_text = current_str
+        last_time_str = current_str
+
+    if now - last_switch >= 5.0:
+        paged_view.next_page()
+        last_switch = now
+
+    #  50ms sleep keeps from pegging the CPU, but is still responsive
+    #  when we add touch
+    time.sleep(0.05)
 

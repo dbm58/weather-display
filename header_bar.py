@@ -19,20 +19,18 @@ class HeaderBar(displayio.Group):
         center_color=0xFFFFFF,
         right_color=0x00FF88,
         scale=1,
+        vertical_alignment="center",
     ):
         super().__init__(x=x, y=y)
         self._width = width
         self._padding = padding
-        self._font = font
-        self._scale = scale
+        self.vertical_alignment = vertical_alignment
 
         self.left_label = BitmapLabel(
             font,
             text=left_text,
             color=left_color,
             scale=scale,
-            anchor_point=(0.0, 0.0),
-            anchored_position=(padding, padding),
         )
 
         self.center_label = BitmapLabel(
@@ -40,8 +38,6 @@ class HeaderBar(displayio.Group):
             text=center_text,
             color=center_color,
             scale=scale,
-            anchor_point=(0.5, 0.0),
-            anchored_position=(width // 2, padding),
         )
 
         self.right_label = BitmapLabel(
@@ -49,13 +45,13 @@ class HeaderBar(displayio.Group):
             text=right_text,
             color=right_color,
             scale=scale,
-            anchor_point=(1.0, 0.0),
-            anchored_position=(width - padding, padding),
         )
 
         self.append(self.left_label)
         self.append(self.center_label)
         self.append(self.right_label)
+
+        self.reflow()
 
     @property
     def width(self):
@@ -65,16 +61,23 @@ class HeaderBar(displayio.Group):
     def height(self):
         """Total pixel height including top and bottom padding."""
         max_h = max(
-            self.left_label.bounding_box[3],
-            self.center_label.bounding_box[3],
-            self.right_label.bounding_box[3],
+            self.left_label.bounding_box[3] * self.left_label.scale,
+            self.center_label.bounding_box[3] * self.center_label.scale,
+            self.right_label.bounding_box[3] * self.right_label.scale,
         )
-        return (max_h * self._scale) + (self._padding * 2)
+        return max_h + (self._padding * 2)
+
+    @property
+    def vertical_alignment(self):
+        return self._vertical_alignment
+    @vertical_alignment.setter
+    def vertical_alignment(self, value):
+        self._vertical_alignment = value
+        self.reflow
 
     @property
     def left_text(self):
         return self.left_label.text
-
     @left_text.setter
     def left_text(self, value):
         self.left_label.text = value
@@ -82,7 +85,6 @@ class HeaderBar(displayio.Group):
     @property
     def center_text(self):
         return self.center_label.text
-
     @center_text.setter
     def center_text(self, value):
         self.center_label.text = value
@@ -90,8 +92,25 @@ class HeaderBar(displayio.Group):
     @property
     def right_text(self):
         return self.right_label.text
-
     @right_text.setter
     def right_text(self, value):
         self.right_label.text = value
 
+    def reflow(self):
+        """Recalculate label anchors and positions (call after changing
+           scale or font)."""
+        if self._vertical_alignment == "center":
+            anchor_y = 0.5
+            pos_y = self.height // 2
+        else:
+            anchor_y = 0.0
+            pos_y = self._padding
+
+        self.left_label.anchor_point = (0.0, anchor_y)
+        self.left_label.anchored_position = (self._padding, pos_y)
+
+        self.center_label.anchor_point = (0.5, anchor_y)
+        self.center_label.anchored_position = (self._width // 2, pos_y)
+
+        self.right_label.anchor_point = (1.0, anchor_y)
+        self.right_label.anchored_position = (self._width - self._padding, pos_y)

@@ -24,7 +24,8 @@ header = HeaderBar(
     right_text='11:41',
 )
 main_group.append(header)
-header.left_label.scale = 2
+header.left_label.scale = 4
+header.reflow()
 HEADER_HEIGHT = header.height
 
 

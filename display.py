@@ -1,10 +1,9 @@
 import board
-import displayio
-import os
 
 from adafruit_pyportal import PyPortal
 
-class Display():
+
+class Display:
     def __init__(self):
         #displayio.release_displays()
 

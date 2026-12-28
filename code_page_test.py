@@ -5,11 +5,11 @@
 Make a PageLayout and illustrate all of it's features
 """
 
-import time
-
 import board
 import displayio
 import terminalio
+import time
+
 from adafruit_display_shapes.circle import Circle
 from adafruit_display_shapes.rect import Rect
 from adafruit_display_shapes.triangle import Triangle

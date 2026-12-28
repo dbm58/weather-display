@@ -1,5 +1,6 @@
 import displayio
 
+
 class StackPanel(displayio.Group):
     def __init__(
         self,

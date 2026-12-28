@@ -1,17 +1,14 @@
-import time
 import board
 import displayio
 import os
 import terminalio
+import time
 
-from adafruit_display_shapes.rect import Rect
 from adafruit_display_text.bitmap_label import Label as BitmapLabel
 from adafruit_pyportal import PyPortal
 
-import colors
 from paged_view import PagedView
 from view_daily import Daily
-
 
 MONTHS = ("", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 

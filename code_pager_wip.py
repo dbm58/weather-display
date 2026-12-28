@@ -1,14 +1,13 @@
-import time
 import board
 import displayio
 import terminalio
+import time
 
 from adafruit_display_text.bitmap_label import Label as BitmapLabel
 from adafruit_displayio_layout.layouts.page_layout import PageLayout
 
 from header_bar import HeaderBar
 from page_indicator import PageIndicator
-
 
 display = board.DISPLAY
 W, H = display.width, display.height

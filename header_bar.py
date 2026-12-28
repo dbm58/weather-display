@@ -73,7 +73,6 @@ class HeaderBar(displayio.Group):
     @vertical_alignment.setter
     def vertical_alignment(self, value):
         self._vertical_alignment = value
-        self.reflow
 
     @property
     def left_text(self):

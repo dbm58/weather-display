@@ -1,4 +1,5 @@
 import displayio
+
 import colors
 
 RAINDROP_7x10 = [

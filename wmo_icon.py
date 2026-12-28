@@ -1,6 +1,7 @@
 import displayio
 import gc
 
+
 class WmoIcon(displayio.TileGrid):
     def __init__(self, code, is_day, size):
         defin = wmo_icons[code]

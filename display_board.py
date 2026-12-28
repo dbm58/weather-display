@@ -1,6 +1,8 @@
 import board
+import displayio
 
-class DisplayBase():
+
+class DisplayBase:
     def __init__(self):
         # Use object.__setattr__ to avoid triggering our custom __setattr__
         object.__setattr__(self, "_display", board.DISPLAY)

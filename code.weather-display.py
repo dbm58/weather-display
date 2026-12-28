@@ -1,9 +1,6 @@
 import displayio
-import gc
 import time
 
-import colors
-from current_conditions import CurrentConditions
 from display import Display
 from wmo_icon import WmoIcon
 

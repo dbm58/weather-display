@@ -1,7 +1,5 @@
 import displayio
-import terminalio
 
-from adafruit_display_shapes.circle import Circle
 from adafruit_displayio_layout.layouts.page_layout import PageLayout
 
 from header_bar import HeaderBar

@@ -1,11 +1,12 @@
 import displayio
 import terminalio
 
-from adafruit_display_text.label import Label
-from adafruit_display_shapes.rect import Rect
 from adafruit_display_shapes.line import Line
+from adafruit_display_shapes.rect import Rect
+from adafruit_display_text.label import Label
 
 import colors
+
 
 # maybe inherit from View?
 # pass in data?

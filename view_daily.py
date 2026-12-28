@@ -2,9 +2,8 @@ import displayio
 import terminalio
 
 from adafruit_datetime import date
-from adafruit_display_text.label import Label
 from adafruit_display_text.bitmap_label import Label as BitmapLabel
-from adafruit_display_shapes.rect import Rect
+from adafruit_display_text.label import Label
 from adafruit_displayio_layout.layouts.grid_layout import GridLayout
 
 import colors
@@ -12,6 +11,7 @@ from data_forecast import forecast
 from icons import icons
 from stack_panel import StackPanel
 from wmo_icon import WmoIcon
+
 
 class Daily(displayio.Group):
     def __init__(self, width, height):

@@ -1,14 +1,13 @@
-import time
 import board
 import displayio
 import terminalio
+import time
 
 from adafruit_display_shapes.rect import Rect
 from adafruit_display_text.bitmap_label import Label as BitmapLabel
 
 import colors
 from paged_view import PagedView
-
 
 display = board.DISPLAY
 root = displayio.Group()
